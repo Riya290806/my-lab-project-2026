@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam & Viva Revision Assistant</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #cbd5e1;
+      --badge-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    header {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+    .slider-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .sample-bar span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover {
+      background: #dbeafe;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button.primary-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary-btn:hover { background: var(--primary-hover); }
+    button.secondary-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary-btn:hover { background: #cbd5e1; }
+    .error-banner {
+      margin-top: 10px;
+      color: #b91c1c;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .prompt-preview {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+    .output-card {
+      margin-top: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      background: #ffffff;
+    }
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--badge-bg);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .output-body {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Exam & Viva Revision Assistant</h1>
+      <p>Prompt Engineering Lab Project — Role-based prompting, study mode templates, temperature & detail control</p>
+    </header>
+
+    <div class="grid">
+      <div class="field">
+        <label for="studyMode">Study Mode (Prompt Strategy)</label>
+        <select id="studyMode">
+          <option value="summary">Quick Summary (Key Concepts & Takeaways)</option>
+          <option value="viva">Viva Q&A (Examiner Questions + Model Answers)</option>
+          <option value="trace">Step-by-Step Trace (Dry Run / Execution Flow)</option>
+          <option value="mistakes">Common Mistakes (Exam Pitfalls & Edge Cases)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="detailLevel">Detail Level (Output Constraint)</label>
+        <select id="detailLevel">
+          <option value="short">Short (Concise revision bullets)</option>
+          <option value="detailed">Detailed (In-depth explanation with examples)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom: 14px;">
+      <label for="tempSlider">Temperature Control (Generation Creativity)</label>
+      <div class="slider-box">
+        <div class="slider-header">
+          <span>Value: <strong id="tempDisplay">0.3</strong></span>
+          <span id="tempLabel" class="hint">Focused & Deterministic</span>
+        </div>
+        <input type="range" id="tempSlider" min="0.1" max="1.0" step="0.1" value="0.3" />
+      </div>
+    </div>
+
+    <div class="sample-bar">
+      <span>Quick Sample Topics:</span>
+      <button type="button" class="chip-btn" data-topic="deadlock">OS: Deadlock</button>
+      <button type="button" class="chip-btn" data-topic="binary">DSA: Binary Search</button>
+      <button type="button" class="chip-btn" data-topic="stack">DSA: Stack & Queue</button>
+    </div>
+
+    <div class="field">
+      <label for="notesInput">Topic or Short Study Notes</label>
+      <textarea id="notesInput" placeholder="Click a sample topic above or type your own exam topic / notes here..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="generateBtn" class="primary-btn">Generate Revision Material</button>
+      <button type="button" id="togglePromptBtn" class="secondary-btn">Show Engineered Prompt</button>
+      <button type="button" id="clearBtn" class="secondary-btn">Clear</button>
+    </div>
+
+    <div id="errorBanner" class="error-banner"></div>
+    <div id="promptPreview" class="prompt-preview" style="display: none;"></div>
+
+    <div class="output-card">
+      <div class="output-header">
+        <strong>Revision Output</strong>
+        <span id="metaBadge" class="badge">Mode: Quick Summary | Detail: SHORT | Temp: 0.3</span>
+      </div>
+      <div id="outputBody" class="output-body">Select a sample topic or enter your notes above, then click "Generate Revision Material".</div>
+    </div>
+  </div>
+
+  <script>
+    const studyModeEl = document.getElementById("studyMode");
+    const detailLevelEl = document.getElementById("detailLevel");
+    const tempSliderEl = document.getElementById("tempSlider");
+    const tempDisplayEl = document.getElementById("tempDisplay");
+    const tempLabelEl = document.getElementById("tempLabel");
+    const notesInputEl = document.getElementById("notesInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const togglePromptBtn = document.getElementById("togglePromptBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const errorBannerEl = document.getElementById("errorBanner");
+    const promptPreviewEl = document.getElementById("promptPreview");
+    const metaBadgeEl = document.getElementById("metaBadge");
+    const outputBodyEl = document.getElementById("outputBody");
+
+    const SAMPLE_NOTES = {
+      deadlock: "Deadlock in Operating Systems occurs when a set of processes are blocked because each process holds a resource and waits for another resource acquired by some other process. Four necessary conditions: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.",
+      binary: "Binary Search is an efficient searching algorithm that works on sorted arrays by repeatedly dividing the search interval in half. Time complexity is O(log n) in worst/average case and O(1) in best case.",
+      stack: "Stack follows LIFO (Last In, First Out) with push and pop operations in O(1) time. Queue follows FIFO (First In, First Out) with enqueue at rear and dequeue at front in O(1) time."
+    };
+
+    function updateTempLabel() {
+      const val = parseFloat(tempSliderEl.value);
+      tempDisplayEl.textContent = val.toFixed(1);
+      if (val <= 0.3) tempLabelEl.textContent = "Focused & Deterministic";
+      else if (val <= 0.7) tempLabelEl.textContent = "Balanced";
+      else tempLabelEl.textContent = "Creative & Varied";
+    }
+
+    function buildEngineeredPrompt(notes, mode, detail, temp) {
+      const role = "You are an experienced engineering university professor and viva examiner.";
+      const modeInstructions = {
+        summary: "Create a structured Quick Summary highlighting definitions, core rules, and key exam takeaways.",
+        viva: "Generate realistic Viva Voce questions followed by crisp, accurate model answers a student can speak in an oral exam.",
+        trace: "Provide a clear Step-by-Step Trace / execution walkthrough using a small concrete example input.",
+        mistakes: "List common student mistakes, misconceptions, and tricky exam edge cases for this topic, along with how to fix them."
+      };
+      const detailInstructions = {
+        short: "Keep the response concise (3-4 crisp bullets or short Q&As) for rapid last-minute revision.",
+        detailed: "Provide an in-depth explanation covering edge cases, complexities/conditions, and practical exam tips."
+      };
+
+      return [
+        `ROLE: ${role}`,
+        `TASK: ${modeInstructions[mode]}`,
+        `CONSTRAINT: ${detailInstructions[detail]}`,
+        `TEMPERATURE: ${temp.toFixed(1)} (${tempLabelEl.textContent})`,
+        `STUDENT NOTES / TOPIC:\n"""\n${notes}\n"""`
+      ].join("\n\n");
+    }
+
+    function generateRevisionOutput(notes, mode, detail, temp) {
+      const lower = notes.toLowerCase();
+      const creativeNote = temp >= 0.8
+        ? "\n\n[High-Temp Analogy Tip]: Think of this concept in everyday life to explain it clearly if the examiner asks for an intuitive example."
+        : "";
+
+      // 1. OS Deadlock Knowledge Base
+      if (lower.includes("deadlock") || lower.includes("mutual exclusion") || lower.includes("circular wait")) {
+        if (mode === "summary") {
+          return (detail === "short"
+            ? `• Definition: Deadlock is a permanent blocking state where processes hold resources while waiting for others in a cycle.\n• 4 Coffman Conditions: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait (all 4 must hold simultaneously).\n• Prevention vs. Avoidance: Prevention breaks at least one condition; Banker's Algorithm avoids unsafe states.`
+            : `1. Definition & Core Cause:\n   Deadlock occurs in an OS when two or more processes cannot proceed because each holds at least one resource and waits for another resource currently held by another process.\n\n2. Four Necessary (Coffman) Conditions:\n   • Mutual Exclusion: Resource can be used by only one process at a time.\n   • Hold and Wait: Process holds allocated resources while requesting additional ones.\n   • No Preemption: Resources cannot be forcibly taken; they must be released voluntarily.\n   • Circular Wait: A closed chain of processes exists (P1 → P2 → ... → P1).\n\n3. Handling Strategies:\n   • Prevention: Negate any one of the four conditions.\n   • Avoidance: Use Banker's Algorithm to check for a safe execution sequence.\n   • Detection & Recovery: Detect cycles in Resource Allocation Graph and terminate/preempt processes.`) + creativeNote;
+        }
+        if (mode === "viva") {
+          return (detail === "short"
+            ? `Q1: What is deadlock in Operating Systems?\nAns: A state where a set of processes are permanently blocked because each holds a resource and waits for another held by someone in the set.\n\nQ2: Name the four necessary conditions for deadlock.\nAns: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.\n\nQ3: How do you prevent Circular Wait?\nAns: Assign a strict numerical order to all resource types and require processes to request them in increasing order.`
+            : `Q1: Explain deadlock and why all four Coffman conditions are required.\nAns: Deadlock happens when processes block each other in a dependency cycle. All four conditions—Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait—must hold together; breaking even one guarantees deadlock cannot occur.\n\nQ2: Differentiate between Deadlock Prevention and Deadlock Avoidance.\nAns: Prevention structurally blocks at least one necessary condition (at the cost of lower resource utilization), whereas Avoidance dynamically inspects every request (e.g., Banker's Algorithm) to ensure the system stays in a safe state.\n\nQ3: What is Starvation vs. Deadlock?\nAns: In starvation, a process waits indefinitely due to scheduling priority while other processes keep running; in deadlock, all involved processes are completely blocked and none can progress.`) + creativeNote;
+        }
+        if (mode === "trace") {
+          return (detail === "short"
+            ? `Step 1: P1 locks Resource R1; P2 locks Resource R2.\nStep 2: P1 requests R2 (held by P2) → P1 blocks while holding R1.\nStep 3: P2 requests R1 (held by P1) → P2 blocks while holding R2.\nResult: Circular wait (P1 ↔ P2) forms → Deadlock reached.`
+            : `Dry Run — 2 Processes (P1, P2) & 2 Non-Shareable Resources (R1, R2):\n• Step 1 (Allocation): P1 acquires R1; P2 acquires R2. (Mutual Exclusion active)\n• Step 2 (Request 1): P1 requests R2. Since R2 is held by P2, P1 enters WAITING state without releasing R1. (Hold and Wait active)\n• Step 3 (Request 2): P2 requests R1. Since R1 is held by P1, P2 enters WAITING state without releasing R2. (No Preemption active)\n• Step 4 (Cycle Detection): Wait-for graph has P1 → P2 and P2 → P1 (Circular Wait). Neither process can ever proceed → Deadlock confirmed.`) + creativeNote;
+        }
+        return (detail === "short"
+          ? `• Mistake 1: Saying "any one condition causes deadlock" — all FOUR must hold simultaneously.\n• Mistake 2: Confusing Deadlock with Starvation (starvation still allows other processes to make progress).\n• Exam Tip: Always mention Banker's Algorithm under Avoidance, not Prevention.`
+          : `1. Confusing Necessary vs. Sufficient Conditions:\n   Students often say Mutual Exclusion alone causes deadlock. In reality, all 4 Coffman conditions must hold at the same time.\n2. Mixing Up Prevention and Avoidance:\n   • Prevention = static rules breaking one of the 4 conditions.\n   • Avoidance = dynamic safe-state check (Banker's Algorithm) needing maximum resource claims in advance.\n3. Overlooking Resource Instances:\n   A cycle in a Resource Allocation Graph guarantees deadlock ONLY when every resource type has a single instance.`) + creativeNote;
+      }
+
+      // 2. DSA Binary Search Knowledge Base
+      if (lower.includes("binary search") || lower.includes("sorted array") || lower.includes("o(log n)")) {
+        if (mode === "summary") {
+          return (detail === "short"
+            ? `• Precondition: Input array MUST be sorted.\n• Core Logic: Compare target with middle element (mid); discard half the search space each step.\n• Complexity: Time O(log n) worst/average, O(1) best; Space O(1) iterative, O(log n) recursive.`
+            : `1. Definition & Precondition:\n   Binary Search finds a target value in a sorted array by repeatedly halving the search interval.\n\n2. Complexity Analysis:\n   • Best Case: O(1) (target found at first mid).\n   • Average & Worst Case: O(log₂ n) because search space shrinks n → n/2 → n/4 → ... → 1.\n   • Space Complexity: O(1) iterative; O(log n) recursive call stack.\n\n3. Key Advantage:\n   Much faster than Linear Search O(n) on large static datasets (e.g., 1,000,000 elements take at most ~20 comparisons).`) + creativeNote;
+        }
+        if (mode === "viva") {
+          return (detail === "short"
+            ? `Q1: Why must the array be sorted for Binary Search?\nAns: Because discarding the left or right half relies on order guarantees.\n\nQ2: Why write mid = low + (high - low) / 2 instead of (low + high) / 2?\nAns: To prevent integer overflow when low + high exceeds the maximum integer limit.\n\nQ3: What is the worst-case time complexity?\nAns: O(log n).`
+            : `Q1: Explain how Binary Search achieves O(log n) time complexity.\nAns: In every comparison with the middle element, half of the remaining elements are eliminated. After k steps, n / 2^k = 1 element remains, giving k = log₂(n).\n\nQ2: Why is mid = low + (high - low) / 2 preferred in interviews and exams?\nAns: In fixed-width integer types (like 32-bit int in C/C++/Java), low + high can overflow if both indices are large, causing negative index errors.\n\nQ3: Can Binary Search be applied to a Linked List efficiently?\nAns: No—finding the middle node of a linked list takes O(n) traversal time, degrading overall complexity to O(n).`) + creativeNote;
+        }
+        if (mode === "trace") {
+          return (detail === "short"
+            ? `Array: [10, 20, 30, 40, 50], Target = 40\n• Pass 1: low=0, high=4 → mid=2 (arr[2]=30 < 40) → move low = 3\n• Pass 2: low=3, high=4 → mid=3 (arr[3]=40 == 40) → Found at index 3!`
+            : `Dry Run — Array: [10, 20, 30, 40, 50], Target = 40:\n• Step 1 (Init): low = 0, high = 4.\n• Step 2 (Iteration 1): mid = 0 + (4 - 0)/2 = 2. arr[2] = 30. Since 30 < 40, target must be in right half → low = mid + 1 = 3.\n• Step 3 (Iteration 2): mid = 3 + (4 - 3)/2 = 3. arr[3] = 40. Match found! Return index 3 in 2 comparisons.`) + creativeNote;
+        }
+        return (detail === "short"
+          ? `• Mistake 1: Running Binary Search on an unsorted array.\n• Mistake 2: Using loop condition (low < high) instead of (low <= high), missing single-element checks.\n• Mistake 3: Integer overflow with (low + high) / 2.`
+          : `1. Wrong Loop Boundary (low < high vs. low <= high):\n   Using low < high exits early when low == high and misses checking the final candidate element.\n2. Integer Overflow:\n   Always compute mid = low + Math.floor((high - low) / 2).\n3. Infinite Loop on Pointer Updates:\n   Always update low = mid + 1 and high = mid - 1 (not low = mid) when standard exact matching is used.`) + creativeNote;
+      }
+
+      // 3. DSA Stack & Queue Knowledge Base
+      if (lower.includes("stack") || lower.includes("queue") || lower.includes("lifo") || lower.includes("fifo")) {
+        if (mode === "summary") {
+          return (detail === "short"
+            ? `• Stack (LIFO): Last In, First Out — push(), pop(), peek() at top in O(1).\n• Queue (FIFO): First In, First Out — enqueue() at rear, dequeue() at front in O(1).\n• Applications: Stack → recursion, undo, parentheses matching; Queue → CPU scheduling, BFS.`
+            : `1. Stack (LIFO — Last In, First Out):\n   • Single open end called TOP.\n   • Operations: push (insert), pop (remove), peek/top (inspect) — all O(1).\n   • Key Uses: Function call stack, expression evaluation (postfix), balanced parentheses, DFS.\n\n2. Queue (FIFO — First In, First Out):\n   • Two ends: REAR (insertion/enqueue) and FRONT (deletion/dequeue) — both O(1).\n   • Key Uses: Process scheduling, print spooling, BFS traversal, Circular Queue for buffer reuse.`) + creativeNote;
+        }
+        if (mode === "viva") {
+          return (detail === "short"
+            ? `Q1: What is the main difference between Stack and Queue?\nAns: Stack follows LIFO (one end: top), while Queue follows FIFO (two ends: front and rear).\n\nQ2: What are Stack Overflow and Underflow?\nAns: Overflow is pushing onto a full stack; Underflow is popping from an empty stack.\n\nQ3: Why use a Circular Queue?\nAns: To reuse freed front slots in an array implementation without shifting elements.`
+            : `Q1: Compare Stack and Queue in terms of access order and pointers.\nAns: Stack uses one pointer (top) and follows LIFO, so the most recently added item is removed first. Queue uses two pointers (front and rear) and follows FIFO, removing the oldest item first.\n\nQ2: Why does a simple linear array queue waste space, and how is it solved?\nAns: As front increments during dequeue, earlier array indices become unusable even when space exists. A Circular Queue wraps rear and front around using modulo arithmetic: (rear + 1) % size.\n\nQ3: Which data structure is used for recursion and why?\nAns: Stack, because nested function calls return in reverse order of invocation (LIFO).`) + creativeNote;
+        }
+        if (mode === "trace") {
+          return (detail === "short"
+            ? `Stack Trace (capacity 3): push(10) → [10]; push(20) → [10, 20]; pop() → returns 20, stack = [10].\nQueue Trace: enqueue(10) → [10]; enqueue(20) → [10, 20]; dequeue() → returns 10, queue = [20].`
+            : `Step-by-Step Comparison Trace:\n• Stack (LIFO):\n  1. push(10) → Top=0, Stack=[10]\n  2. push(20) → Top=1, Stack=[10, 20]\n  3. pop()    → Removes Top element (20), Top=0, Stack=[10]\n\n• Queue (FIFO):\n  1. enqueue(10) → Front=0, Rear=0, Queue=[10]\n  2. enqueue(20) → Front=0, Rear=1, Queue=[10, 20]\n  3. dequeue()   → Removes Front element (10), Front=1, Queue=[20]`) + creativeNote;
+        }
+        return (detail === "short"
+          ? `• Mistake 1: Forgetting Underflow check before pop() or dequeue().\n• Mistake 2: Not resetting front = rear = -1 when the last element is dequeued.\n• Mistake 3: Using linear queue instead of circular queue in fixed-size arrays.`
+          : `1. Missing Boundary Checks:\n   Always check isEmpty() before pop/dequeue (Underflow) and isFull() before push/enqueue (Overflow).\n2. Linear Queue False Full Condition:\n   Checking rear == size - 1 reports full even if front > 0; use Circular Queue modulo logic.\n3. Single-Element Dequeue Reset:\n   When front == rear during dequeue, reset both to -1 so the queue cleanly returns to empty state.`) + creativeNote;
+      }
+
+      // 4. Smart Dynamic Fallback for Any Custom Topic Typed by User/Examiner
+      const cleanLines = notes.split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean);
+      const mainConcept = cleanLines[0] || notes.slice(0, 80);
+      const supportingPoints = cleanLines.slice(1, 4);
+
+      if (mode === "summary") {
+        return (detail === "short"
+          ? `• Core Concept: ${mainConcept}.\n• Key Mechanism: ${supportingPoints[0] || "Operates under well-defined preconditions and structured rules."}\n• Exam Takeaway: Clearly state definition, working rule, and complexity/conditions in 2–3 lines.`
+          : `1. Core Definition:\n   ${mainConcept}.\n\n2. Key Points from Your Notes:\n   ${supportingPoints.length ? supportingPoints.map(p => `• ${p}.`).join("\n   ") : "• Break the topic into input conditions, core processing steps, and final output."}\n\n3. Quick Revision Checklist:\n   • Memorize exact terminology and boundary/preconditions.\n   • Prepare one short real-world or dry-run example for 5-mark/viva questions.`) + creativeNote;
+      }
+      if (mode === "viva") {
+        return (detail === "short"
+          ? `Q1: How would you define "${mainConcept.slice(0, 55)}" in an oral exam?\nAns: ${mainConcept}.\n\nQ2: What is the key rule or condition to remember here?\nAns: ${supportingPoints[0] || "Verify preconditions and edge cases before applying the method."}`
+          : `Q1: Explain the main concept behind "${mainConcept.slice(0, 55)}".\nAns: ${mainConcept}. ${supportingPoints[0] ? supportingPoints[0] + "." : ""}\n\nQ2: What happens if standard preconditions or edge cases are violated?\nAns: ${supportingPoints[1] || "Without checking boundary or invalid inputs, the logic can produce wrong results or degrade performance."}\n\nQ3: Where is this concept applied in practice?\nAns: It is used whenever structured, predictable handling of this problem class is required in system/software design.`) + creativeNote;
+      }
+      if (mode === "trace") {
+        return (detail === "short"
+          ? `Step 1 (Input): Start with a minimal valid input for "${mainConcept.slice(0, 50)}".\nStep 2 (Process): Apply the core rule (${supportingPoints[0] || "evaluate step-by-step"}).\nStep 3 (Output): Verify termination condition and return the final result.`
+          : `Step-by-Step Execution Walkthrough:\n• Step 1 (Initialization): Set up initial state and verify preconditions for "${mainConcept.slice(0, 60)}".\n• Step 2 (Core Operation): ${supportingPoints[0] || "Process the input systematically one transition at a time."}\n• Step 3 (Edge Check): Confirm boundary conditions are handled cleanly.\n• Step 4 (Completion): Reach termination state and produce the verified output.`) + creativeNote;
+      }
+      return (detail === "short"
+        ? `• Mistake 1: Giving a vague definition without mentioning key conditions (${supportingPoints[0] || "preconditions"}).\n• Mistake 2: Ignoring empty, single-element, or boundary edge cases.\n• Fix: State the formal rule first, then walk through one small example.`
+        : `1. Incomplete Definitions:\n   Avoid skipping core conditions when explaining "${mainConcept.slice(0, 55)}".\n2. Ignoring Edge Cases:\n   Examiners frequently test boundary inputs (empty, full, minimum, or maximum values).\n3. Fix for Viva:\n   Structure your answer as: Definition → Core Rule/Condition → Small Example.`) + creativeNote;
+    }
+
+    tempSliderEl.addEventListener("input", () => {
+      updateTempLabel();
+      const notes = notesInputEl.value.trim() || "<Your topic or notes>";
+      promptPreviewEl.textContent = buildEngineeredPrompt(notes, studyModeEl.value, detailLevelEl.value, parseFloat(tempSliderEl.value));
+    });
+
+    [studyModeEl, detailLevelEl, notesInputEl].forEach((el) => {
+      el.addEventListener("input", () => {
+        const notes = notesInputEl.value.trim() || "<Your topic or notes>";
+        promptPreviewEl.textContent = buildEngineeredPrompt(notes, studyModeEl.value, detailLevelEl.value, parseFloat(tempSliderEl.value));
+      });
+    });
+
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const topic = btn.getAttribute("data-topic");
+        notesInputEl.value = SAMPLE_NOTES[topic];
+        errorBannerEl.textContent = "";
+        promptPreviewEl.textContent = buildEngineeredPrompt(notesInputEl.value, studyModeEl.value, detailLevelEl.value, parseFloat(tempSliderEl.value));
+      });
+    });
+
+    togglePromptBtn.addEventListener("click", () => {
+      const isHidden = promptPreviewEl.style.display === "none";
+      const notes = notesInputEl.value.trim() || "<Your topic or notes>";
+      promptPreviewEl.textContent = buildEngineeredPrompt(notes, studyModeEl.value, detailLevelEl.value, parseFloat(tempSliderEl.value));
+      promptPreviewEl.style.display = isHidden ? "block" : "none";
+      togglePromptBtn.textContent = isHidden ? "Hide Engineered Prompt" : "Show Engineered Prompt";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      notesInputEl.value = "";
+      errorBannerEl.textContent = "";
+      outputBodyEl.textContent = 'Select a sample topic or enter your notes above, then click "Generate Revision Material".';
+    });
+
+    generateBtn.addEventListener("click", () => {
+      const notes = notesInputEl.value.trim();
+      const mode = studyModeEl.value;
+      const detail = detailLevelEl.value;
+      const temp = parseFloat(tempSliderEl.value);
+
+      errorBannerEl.textContent = "";
+
+      if (!notes) {
+        errorBannerEl.textContent = "Please select a sample topic or enter short study notes first.";
+        return;
+      }
+
+      const fullPrompt = buildEngineeredPrompt(notes, mode, detail, temp);
+      promptPreviewEl.textContent = fullPrompt;
+
+      const modeName = studyModeEl.options[studyModeEl.selectedIndex].text.split(" (")[0];
+      metaBadgeEl.textContent = `Mode: ${modeName} | Detail: ${detail.toUpperCase()} | Temp: ${temp.toFixed(1)}`;
+      outputBodyEl.textContent = generateRevisionOutput(notes, mode, detail, temp);
+    });
+
+    updateTempLabel();
+  </script>
+</body>
+</html>
